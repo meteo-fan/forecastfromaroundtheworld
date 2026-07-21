@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Météo simple</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #87CEFA, #f0f8ff);
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 250px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .result {
+      margin-top: 30px;
+      font-size: 1.5em;
+    }
+
+    .icon {
+      font-size: 3em;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🌦️ Météo simple</h1>
+
+  <input type="text" id="city" placeholder="Entrer une ville">
+  <button onclick="getWeather()">Rechercher</button>
+
+  <div class="result">
+    <h2 id="cityName"></h2>
+    <div class="icon" id="icon"></div>
+    <p id="temp"></p>
+  </div>
+
+<script>
+async function getWeather() {
+  const city = document.getElementById("city").value;
+
+  if (!city) return;
+
+  // 1. Géocodage (trouver latitude/longitude)
+  const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${city}`);
+  const geoData = await geoRes.json();
+
+  if (geoData.length === 0) {
+    alert("Ville non trouvée");
+    return;
+  }
+
+  const lat = geoData[0].lat;
+  const lon = geoData[0].lon;
+
+  // 2. Appel météo
+  const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+  const weatherData = await weatherRes.json();
+
+  const temp = weatherData.current_weather.temperature;
+  const code = weatherData.current_weather.weathercode;
+
+  // 3. Traduction code → icône
+  let icon = "";
+
+  if (code === 0) icon = "☀️";
+  else if (code <= 2) icon = "⛅";
+  else if (code <= 48) icon = "☁️";
+  else if (code <= 67) icon = "🌧️";
+  else if (code <= 77) icon = "❄️";
+  else if (code <= 99) icon = "⛈️";
+
+  // 4. Affichage
+  document.getElementById("cityName").innerText = city;
+  document.getElementById("temp").innerText = `Température : ${temp}°C`;
+  document.getElementById("icon").innerText = icon;
+}
+</script>
+
+</body>
+</html>
